@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>京东 APP 发评价链路用户旅程图</title>
+  <style>
+    :root {
+      --bg: #33414f;
+      --bg-dark: #2b3744;
+      --panel: #ffffff;
+      --soft: #eef6ff;
+      --line: #d9e7f7;
+      --text: #17202a;
+      --muted: #637083;
+      --blue: #0b7cff;
+      --blue-2: #0969da;
+      --red: #e1251b;
+      --black: #101820;
+      --green: #23a66f;
+      --yellow: #f6c343;
+      --shadow: 0 18px 45px rgba(15, 23, 42, .22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 9% 18%, rgba(11, 124, 255, .14), transparent 24%),
+        radial-gradient(circle at 92% 4%, rgba(225, 37, 27, .10), transparent 21%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    small,
+    div,
+    td {
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .page {
+      width: min(1500px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 42px 0 72px;
+    }
+
+    .hero {
+      color: #fff;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(360px, .82fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 3.2vw, 48px);
+      letter-spacing: 0;
+      line-height: 1.12;
+    }
+
+    .hero p {
+      max-width: 940px;
+      margin: 0;
+      color: #dbe6f2;
+      font-size: 17px;
+      width: 100%;
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 8px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .summary-card h2 {
+      margin: 0 0 10px;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: #c9d7e8;
+      font-size: 14px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      background: #fff;
+      border-radius: 8px;
+      min-height: 112px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--blue);
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    section {
+      margin-top: 48px;
+    }
+
+    .section-title {
+      color: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 0 0 18px;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .section-title span {
+      color: #b9c9d9;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .hero,
+    .summary-card,
+    .panel,
+    .grid > *,
+    .matrix,
+    .matrix-cell,
+    .path-card,
+    .thought-item,
+    .journey-cell,
+    .stage-node {
+      min-width: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .tag.red { background: var(--red); }
+    .tag.black { background: var(--black); }
+    .tag.green { background: var(--green); }
+    .tag.yellow { background: var(--yellow); color: #2d2a18; }
+
+    .note {
+      margin-top: 12px;
+      color: #d8e5f3;
+      font-size: 13px;
+    }
+
+    .insight-board {
+      position: relative;
+      min-height: 570px;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)),
+        #2f3d4a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .insight-board:before,
+    .insight-board:after {
+      content: "";
+      position: absolute;
+      border: 1px dashed rgba(47, 210, 105, .5);
+      border-radius: 50%;
+      width: 720px;
+      height: 440px;
+      left: -130px;
+      top: 124px;
+      transform: rotate(17deg);
+      pointer-events: none;
+    }
+
+    .insight-board:after {
+      border-color: rgba(11, 124, 255, .55);
+      width: 760px;
+      height: 480px;
+      left: 350px;
+      top: 270px;
+      transform: rotate(24deg);
+    }
+
+    .matrix {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 170px 1fr 1fr 1fr 1fr 230px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .matrix-head {
+      color: #dfeaf5;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      padding-bottom: 6px;
+    }
+
+    .matrix-cell {
+      min-height: 72px;
+      padding: 11px 12px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .matrix-cell.red { background: #ff3b35; font-weight: 900; }
+    .matrix-cell.dark { background: #101820; }
+    .matrix-cell.white {
+      background: #fff;
+      color: var(--text);
+      display: block;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .mini-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd0c9, #7bb8ff);
+      border: 2px solid rgba(255,255,255,.82);
+      flex: 0 0 auto;
+      margin-right: 8px;
+    }
+
+    .insight-summary {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 26px auto 0;
+      max-width: 980px;
+    }
+
+    .summary-box {
+      background: #fff;
+      color: var(--text);
+      border-radius: 4px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .summary-box h3 {
+      background: var(--blue);
+      color: #fff;
+      margin: 0;
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    .summary-box p {
+      margin: 0;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .path-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .path-card h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .step {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .step.red { background: var(--red); }
+    .step.green { background: var(--green); }
+
+    .arrow {
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .quote {
+      margin: 16px 0 0;
+      padding-left: 14px;
+      border-left: 4px solid var(--blue);
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .path-card p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .thought-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      padding: 24px 30px;
+      min-height: 430px;
+      background: #2f3d4a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .thought-board:before {
+      content: "";
+      position: absolute;
+      left: 33.3%;
+      top: 42px;
+      bottom: 48px;
+      border-left: 1px solid rgba(255,255,255,.28);
+    }
+
+    .thought-board:after {
+      content: "";
+      position: absolute;
+      left: 66.6%;
+      top: 42px;
+      bottom: 48px;
+      border-left: 1px solid rgba(255,255,255,.28);
+    }
+
+    .thought-group {
+      position: relative;
+      z-index: 1;
+    }
+
+    .thought-group h3 {
+      color: #fff;
+      margin: 0 0 16px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thought-item {
+      background: #fff;
+      border-radius: 4px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      color: #2f3d4a;
+      font-size: 13px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    }
+
+    .thought-item strong {
+      color: #111820;
+    }
+
+    .journey-panel {
+      background: #fff;
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .journey-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 24px;
+      min-width: 1280px;
+    }
+
+    .journey-title h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .journey-map {
+      min-width: 1280px;
+      display: grid;
+      grid-template-columns: 96px repeat(7, 1fr);
+      gap: 10px;
+      position: relative;
+    }
+
+    .lane-label {
+      background: #e7f1ff;
+      color: var(--blue);
+      border-radius: 8px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 8px;
+    }
+
+    .stage-node {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 8px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 9px 12px;
+      position: relative;
+    }
+
+    .stage-node.dark { background: var(--black); }
+    .stage-node.red { background: var(--red); }
+    .stage-node.green { background: var(--green); }
+
+    .stage-node:after {
+      content: "";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      width: 22px;
+      border-top: 3px solid var(--blue);
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    .stage-node.last:after { display: none; }
+
+    .journey-cell {
+      min-height: 78px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      color: #263445;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .journey-cell.blue {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      font-weight: 900;
+    }
+
+    .journey-cell.red {
+      background: #fff1f0;
+      color: #9f1b16;
+      border-color: #ffc4c0;
+      font-weight: 800;
+    }
+
+    .journey-cell.green {
+      background: #ecfff6;
+      color: #116c49;
+      border-color: #b9efd6;
+      font-weight: 800;
+    }
+
+    .emotion-row {
+      grid-column: 2 / 9;
+      min-height: 170px;
+      margin-top: 8px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 10% 55%, rgba(11, 124, 255, .20), transparent 24%),
+        radial-gradient(circle at 48% 38%, rgba(225, 37, 27, .10), transparent 24%),
+        radial-gradient(circle at 82% 60%, rgba(35, 166, 111, .18), transparent 25%),
+        #e6f2ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emotion-row svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .emotion-label {
+      position: absolute;
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .e1 { left: 4%; top: 47%; }
+    .e2 { left: 18%; top: 66%; }
+    .e3 { left: 34%; top: 52%; }
+    .e4 { left: 50%; top: 30%; color: var(--red); }
+    .e5 { left: 67%; top: 44%; }
+    .e6 { left: 83%; top: 33%; color: var(--green); }
+
+    .priority-card {
+      background: #fff;
+      border-radius: 8px;
+      border-top: 6px solid var(--red);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .priority-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .priority-card p {
+      margin: 6px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .priority-card strong {
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--black);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    td { background: #fff; }
+
+    .evidence {
+      background: #f6f9fc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 30px;
+      color: #cbd8e8;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .page { width: min(100vw - 24px, 1500px); padding-top: 28px; }
+      .hero { grid-template-columns: 1fr; }
+      .metrics, .grid-2, .grid-3, .path-grid, .thought-board, .insight-summary { grid-template-columns: 1fr; }
+      .matrix { grid-template-columns: 1fr; }
+      .matrix-head { display: none; }
+      .thought-board:before,
+      .thought-board:after { display: none; }
+      .section-title { display: block; }
+      .section-title span { display: block; margin-top: 6px; }
+      .insight-board { padding: 12px; }
+      .matrix-cell { width: 100%; }
+      .step { white-space: normal; }
+      .steps { align-items: stretch; }
+      .arrow { align-self: center; }
+      .hero p, .summary-card p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1>京东 APP 发评价链路<br>用户旅程图</h1>
+        <p>核心判断：发评价链路的关键不是让用户多写几句，<br>而是让用户愿意开始、容易完成、愿意写好。</p>
+        <div class="metrics">
+          <div class="metric">
+            <span>核心指标 01</span>
+            <strong>参评率</strong>
+            <small>评价成功 / 评价中心待评价卡片曝光</small>
+          </div>
+          <div class="metric">
+            <span>核心指标 02</span>
+            <strong>优质率</strong>
+            <small>60 字 + 2 图达成占评价成功比例</small>
+          </div>
+          <div class="metric">
+            <span>激励机制</span>
+            <strong>优质评价得京豆</strong>
+            <small>奖励要在进入、编辑、成功三个节点持续可见</small>
+          </div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <h2>场景定义与关键假设</h2>
+        <p>用户路径为：评价中心页看到待评价卡片 → 进入发布页写评价/传图 → 达成或未达成优质标准 → 评价成功页反馈奖励。本页面为模型推演版，用于方案走查和指标拆解，不等同于真实调研结论。</p>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="section-title">1. 用户洞察（AI 模拟）<span>用户类型 / 参评动机 / 发布行为 / 优质门槛 / 激励需求</span></h2>
+      <div class="insight-board" aria-label="发评价用户洞察矩阵图">
+        <div class="matrix">
+          <div></div>
+          <div class="matrix-head">任务类型（JTBD）</div>
+          <div class="matrix-head">评价中心行为</div>
+          <div class="matrix-head">发布页行为</div>
+          <div class="matrix-head">激励/AI 需求</div>
+          <div class="matrix-head">模拟访谈画像</div>
+
+          <div class="matrix-cell red"><span class="mini-avatar"></span>京豆激励型</div>
+          <div class="matrix-cell red">为了拿京豆，快速完成评价任务</div>
+          <div class="matrix-cell">看到“得京豆”才愿意点待评价卡片</div>
+          <div class="matrix-cell">倾向短评，图片可能临时补拍或跳过</div>
+          <div class="matrix-cell red">清晰奖励进度 + 低成本补全</div>
+          <div class="matrix-cell white"><strong>模拟表达：</strong><br>“如果能拿京豆，我可以写，但别让我猜还差多少。”</div>
+
+          <div class="matrix-cell red"><span class="mini-avatar"></span>真实分享型</div>
+          <div class="matrix-cell red">想把真实体验讲清楚，帮助别人避坑</div>
+          <div class="matrix-cell">会优先评价体验强烈的订单</div>
+          <div class="matrix-cell">愿意写细节，但需要结构化提示</div>
+          <div class="matrix-cell red">评价提纲 + 亮点/问题提示</div>
+          <div class="matrix-cell white"><strong>模拟表达：</strong><br>“我愿意写，但我需要知道写哪些内容才算有用。”</div>
+
+          <div class="matrix-cell red"><span class="mini-avatar"></span>省事低耐心型</div>
+          <div class="matrix-cell red">不想花时间，除非很快完成</div>
+          <div class="matrix-cell">扫一眼待评价卡片，觉得麻烦就离开</div>
+          <div class="matrix-cell">写几句就想提交，不愿意补图</div>
+          <div class="matrix-cell red">一键草稿 + 分步进度提示</div>
+          <div class="matrix-cell white"><strong>模拟表达：</strong><br>“我可以评价，但不要让我写作文，也别让我反复上传。”</div>
+
+          <div class="matrix-cell red"><span class="mini-avatar"></span>晒图证明型</div>
+          <div class="matrix-cell red">用图片证明真实购买和使用效果</div>
+          <div class="matrix-cell">对可展示商品更愿意评价</div>
+          <div class="matrix-cell">先传图，再补充文字说明</div>
+          <div class="matrix-cell red">图片引导 + 场景拍摄提示</div>
+          <div class="matrix-cell white"><strong>模拟表达：</strong><br>“我有图可以发，但希望系统告诉我拍什么更有用。”</div>
+
+          <div class="matrix-cell red"><span class="mini-avatar"></span>售后情绪型</div>
+          <div class="matrix-cell red">体验好或不好时才愿意评价</div>
+          <div class="matrix-cell">会被差体验、售后结果或补偿触发</div>
+          <div class="matrix-cell">评价带情绪，可能偏短或偏极端</div>
+          <div class="matrix-cell red">情绪承接 + 问题分类 + 证据补充</div>
+          <div class="matrix-cell white"><strong>模拟表达：</strong><br>“我不是不评价，是体验有问题时才想说清楚。”</div>
+        </div>
+
+        <div class="insight-summary">
+          <div class="summary-box">
+            <h3>参评率抓手</h3>
+            <p>待评价卡片要把“为什么现在评”讲清楚：奖励、耗时、商品价值和未完成状态。</p>
+          </div>
+          <div class="summary-box">
+            <h3>优质率抓手</h3>
+            <p>发布页要把 60 字 + 2 图变成可见进度，而不是提交前才告诉用户不达标。</p>
+          </div>
+          <div class="summary-box">
+            <h3>成功页抓手</h3>
+            <p>成功页要强化“奖励到账/还差一点/继续评价”的闭环，推动下一单参评。</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">图表形式：HTML/CSS 信息图，作为 `insight-board` 关键图片区。</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">2. 典型用户发评价路径 <span>从待评价卡片曝光，到发布页达标，再到成功页反馈</span></h2>
+      <div class="panel">
+        <div class="path-grid">
+          <div class="path-card">
+            <h3>用户 1：京豆激励型</h3>
+            <div class="steps">
+              <span class="step">看到得京豆卡片</span><span class="arrow">→</span>
+              <span class="step">进入发布页</span><span class="arrow">→</span>
+              <span class="step">写短评</span><span class="arrow">→</span>
+              <span class="step red">发现未达优质</span><span class="arrow">→</span>
+              <span class="step green">补字/补图</span><span class="arrow">→</span>
+              <span class="step green">成功领豆</span>
+            </div>
+            <div class="quote">模拟表达：“给京豆我就愿意写，但要明确告诉我还差几张图、还差多少字。”</div>
+            <p>洞察：参评入口靠奖励触发，优质率靠实时进度和低成本补全。</p>
+          </div>
+
+          <div class="path-card">
+            <h3>用户 2：真实分享型</h3>
+            <div class="steps">
+              <span class="step">选择体验强订单</span><span class="arrow">→</span>
+              <span class="step">按提示回忆</span><span class="arrow">→</span>
+              <span class="step">写使用场景</span><span class="arrow">→</span>
+              <span class="step">上传实拍</span><span class="arrow">→</span>
+              <span class="step green">优质评价成功</span>
+            </div>
+            <div class="quote">模拟表达：“我想写得有用，但希望系统给我提纲，比如质量、物流、使用后感受。”</div>
+            <p>洞察：这类用户不是缺动机，而是缺结构化表达工具。</p>
+          </div>
+
+          <div class="path-card">
+            <h3>用户 3：省事低耐心型</h3>
+            <div class="steps">
+              <span class="step">评价中心曝光</span><span class="arrow">→</span>
+              <span class="step">犹豫是否进入</span><span class="arrow">→</span>
+              <span class="step">写几句</span><span class="arrow">→</span>
+              <span class="step red">觉得补图麻烦</span><span class="arrow">→</span>
+              <span class="step red">退出/普通评价</span>
+            </div>
+            <div class="quote">模拟表达：“如果要翻相册、写 60 字，我可能就算了，除非一步步很快完成。”</div>
+            <p>洞察：这类用户决定参评率底盘，需要轻量入口、自动保存和图片选择效率。</p>
+          </div>
+
+          <div class="path-card">
+            <h3>用户 4：售后情绪型</h3>
+            <div class="steps">
+              <span class="step">售后/体验触发</span><span class="arrow">→</span>
+              <span class="step">进入待评价</span><span class="arrow">→</span>
+              <span class="step">表达问题</span><span class="arrow">→</span>
+              <span class="step">上传证据图</span><span class="arrow">→</span>
+              <span class="step green">提交成功</span>
+            </div>
+            <div class="quote">模拟表达：“我想把问题说清楚，但不想写完发现被折叠、奖励也没有。”</div>
+            <p>洞察：负向体验用户也能贡献高信息密度内容，但需要情绪承接和规则透明。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">3. 不同用户对“发评价”的想法汇总 <span>评价中心、发布页、成功页三段分开看</span></h2>
+      <div class="thought-board" aria-label="发评价想法汇总图">
+        <div class="thought-group">
+          <h3><span class="tag red">评价中心页</span> 入口与待评价卡片</h3>
+          <div class="thought-item"><strong>卡片吸引力弱</strong> - 用户不知道评价这单能得到什么 - 影响参评率。</div>
+          <div class="thought-item"><strong>待评价列表压力大</strong> - 多张卡片堆在一起，用户不知道先评哪单 - 影响进入发布页。</div>
+          <div class="thought-item"><strong>奖励不可见</strong> - 京豆权益没有前置说明，用户缺少行动理由 - 影响点击。</div>
+          <div class="thought-item"><strong>商品记忆弱</strong> - 收货后隔太久，用户忘记体验细节 - 影响评价质量。</div>
+        </div>
+
+        <div class="thought-group">
+          <h3><span class="tag">发布页</span> 60 字 + 2 图门槛</h3>
+          <div class="thought-item"><strong>优质标准太晚出现</strong> - 用户提交前才发现不达标 - 造成挫败和放弃。</div>
+          <div class="thought-item"><strong>写 60 字像写作文</strong> - 用户不知道从哪些角度补充 - 影响优质率。</div>
+          <div class="thought-item"><strong>传图成本高</strong> - 翻相册、找图、补拍都麻烦 - 影响 2 图完成。</div>
+          <div class="thought-item"><strong>草稿安全感不足</strong> - 担心退出后内容丢失 - 影响持续编辑。</div>
+        </div>
+
+        <div class="thought-group">
+          <h3><span class="tag green">成功页</span> 奖励与复评闭环</h3>
+          <div class="thought-item"><strong>奖励反馈不明确</strong> - 用户不知道京豆是否到账、何时到账 - 影响信任。</div>
+          <div class="thought-item"><strong>差一点不被承接</strong> - 普通评价成功后没有引导补成优质 - 影响优质率。</div>
+          <div class="thought-item"><strong>下一单不顺手</strong> - 成功后没有继续评价入口 - 影响连续参评。</div>
+          <div class="thought-item"><strong>价值感不足</strong> - 用户不知道自己的评价对他人有什么帮助 - 影响长期贡献。</div>
+        </div>
+      </div>
+      <p class="note">图表形式：HTML/CSS 信息图，作为 `thought-summary` 关键图片区。</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">4. 发评价用户地图 - 评价中心/发布页/成功页链路 <span>围绕参评率和优质率拆解完整体验</span></h2>
+      <div class="journey-panel" aria-label="京东发评价用户旅程地图">
+        <div class="journey-title">
+          <h2>发评价用户地图 - 评价中心/发布页/成功页链路</h2>
+          <div class="legend">
+            <span class="tag black">曝光与进入</span>
+            <span class="tag">发布编辑</span>
+            <span class="tag red">优质门槛卡点</span>
+            <span class="tag green">奖励与复评</span>
+          </div>
+        </div>
+
+        <div class="journey-map">
+          <div class="lane-label">阶段<br>Stage</div>
+          <div class="stage-node dark">收到评价触发</div>
+          <div class="stage-node dark">进入评价中心</div>
+          <div class="stage-node">识别待评价卡片</div>
+          <div class="stage-node">进入发布页</div>
+          <div class="stage-node red">补足 60 字 + 2 图</div>
+          <div class="stage-node green">评价成功页</div>
+          <div class="stage-node last">继续评价/复访</div>
+
+          <div class="lane-label">用户目标<br>Target</div>
+          <div class="journey-cell">知道自己还有订单可评价</div>
+          <div class="journey-cell">快速判断哪单值得评价</div>
+          <div class="journey-cell">理解评价价值与奖励</div>
+          <div class="journey-cell">用低成本完成表达</div>
+          <div class="journey-cell red">达成优质标准，拿到京豆</div>
+          <div class="journey-cell green">确认提交成功和奖励状态</div>
+          <div class="journey-cell">顺手处理下一单或下次再来</div>
+
+          <div class="lane-label">用户行为<br>Activity</div>
+          <div class="journey-cell">看到消息/入口/订单提醒</div>
+          <div class="journey-cell">浏览待评价列表</div>
+          <div class="journey-cell blue">点击带奖励提示的待评价卡片</div>
+          <div class="journey-cell blue">选星级、写文字、上传图片</div>
+          <div class="journey-cell red">根据进度提示补字、补图</div>
+          <div class="journey-cell green">查看成功反馈和京豆说明</div>
+          <div class="journey-cell">继续评价、分享、返回订单</div>
+
+          <div class="lane-label">触点<br>Touchpoint</div>
+          <div class="journey-cell">消息、订单页、评价入口</div>
+          <div class="journey-cell">评价中心页</div>
+          <div class="journey-cell blue">待评价卡片、奖励标签、倒计时</div>
+          <div class="journey-cell blue">发布页、输入框、相册、示例提示</div>
+          <div class="journey-cell red">优质进度条、字数/图片校验</div>
+          <div class="journey-cell green">评价成功页、京豆到账提示</div>
+          <div class="journey-cell">继续评价按钮、评价记录、任务中心</div>
+
+          <div class="lane-label">想法/情绪<br>Thinking</div>
+          <div class="journey-cell">“我为什么现在要评？”</div>
+          <div class="journey-cell">“这么多单，先评哪一个？”</div>
+          <div class="journey-cell">“这单评完能拿多少京豆？”</div>
+          <div class="journey-cell">“写什么才算有用？”</div>
+          <div class="journey-cell red">“还差多少字？为什么还要两张图？”</div>
+          <div class="journey-cell green">“奖励到底有没有到？我是不是达标了？”</div>
+          <div class="journey-cell">“还有下一单吗？下次还值不值得评？”</div>
+
+          <div class="lane-label">痛点<br>Pain</div>
+          <div class="journey-cell">触发不及时或不够明确</div>
+          <div class="journey-cell">列表缺少优先级和收益感</div>
+          <div class="journey-cell blue">待评价卡片没有把京豆和耗时讲清楚</div>
+          <div class="journey-cell blue">发布页缺少写作提纲和图片引导</div>
+          <div class="journey-cell red">优质标准感知晚，补全成本高</div>
+          <div class="journey-cell green">成功反馈弱，奖励状态不透明</div>
+          <div class="journey-cell">没有连续评价和长期贡献机制</div>
+
+          <div class="lane-label">机会点<br>Opportunity</div>
+          <div class="journey-cell">评价提醒绑定商品使用时机</div>
+          <div class="journey-cell">按奖励/时效/商品体验排序</div>
+          <div class="journey-cell blue">卡片前置：预计 1 分钟，优质可得京豆</div>
+          <div class="journey-cell blue">AI 提纲：质量、物流、使用感、问题建议</div>
+          <div class="journey-cell red">实时进度：已 42/60 字，已 1/2 图</div>
+          <div class="journey-cell green">成功页明确奖励、差一点补优质、继续评价</div>
+          <div class="journey-cell">评价成就、连续任务、内容贡献反馈</div>
+
+          <div class="lane-label">指标<br>Metric</div>
+          <div class="journey-cell">评价入口曝光、消息点击</div>
+          <div class="journey-cell">待评价卡片曝光</div>
+          <div class="journey-cell blue">发布页进入率、卡片点击率</div>
+          <div class="journey-cell blue">编辑完成率、图文添加率</div>
+          <div class="journey-cell red">60 字达成率、2 图达成率、优质率</div>
+          <div class="journey-cell green">评价成功率、京豆领取感知</div>
+          <div class="journey-cell">连续参评率、复访评价率</div>
+
+          <div class="lane-label">情绪<br>Emotion</div>
+          <div class="emotion-row">
+            <svg viewBox="0 0 1000 170" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 122 C95 96, 150 106, 230 126 S350 132, 430 96 S565 38, 665 88 S780 132, 1000 72" fill="none" stroke="#0b7cff" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 10"/>
+              <path d="M0 170 L0 122 C95 96, 150 106, 230 126 S350 132, 430 96 S565 38, 665 88 S780 132, 1000 72 L1000 170 Z" fill="rgba(11,124,255,.12)"/>
+            </svg>
+            <span class="emotion-label e1">被提醒</span>
+            <span class="emotion-label e2">犹豫</span>
+            <span class="emotion-label e3">愿意开始</span>
+            <span class="emotion-label e4">门槛焦虑</span>
+            <span class="emotion-label e5">接近完成</span>
+            <span class="emotion-label e6">获得感</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">5. 高优先级痛点与机会 <span>优先处理参评率和优质率的直接卡点</span></h2>
+      <div class="grid grid-3">
+        <div class="priority-card">
+          <span class="tag red">P0</span>
+          <h3>待评价卡片缺少行动理由</h3>
+          <p><strong>根因：</strong>用户只看到“待评价”，没看到奖励、耗时和商品记忆。</p>
+          <p><strong>建议：</strong>卡片前置“优质评价可得 X 京豆 / 预计 1 分钟 / 还剩 X 天”。</p>
+          <p><strong>影响指标：</strong>待评价卡片点击率、参评率。</p>
+        </div>
+        <div class="priority-card">
+          <span class="tag red">P0</span>
+          <h3>优质标准出现太晚</h3>
+          <p><strong>根因：</strong>60 字 + 2 图要求在用户投入后才形成压力。</p>
+          <p><strong>建议：</strong>发布页顶部固定优质进度条，实时提示“已 42/60 字，已 1/2 图”。</p>
+          <p><strong>影响指标：</strong>优质率、发布页完成率。</p>
+        </div>
+        <div class="priority-card">
+          <span class="tag red">P0</span>
+          <h3>用户不知道写什么</h3>
+          <p><strong>根因：</strong>用户有体验但缺少表达结构，60 字被感知成写作文。</p>
+          <p><strong>建议：</strong>提供 AI 提纲和句式引导：质量、物流、使用感、建议。</p>
+          <p><strong>影响指标：</strong>字数达成率、评价质量、优质率。</p>
+        </div>
+        <div class="priority-card">
+          <span class="tag yellow">P1</span>
+          <h3>上传 2 图成本高</h3>
+          <p><strong>根因：</strong>用户要翻相册、补拍、判断哪些图有用。</p>
+          <p><strong>建议：</strong>给图片类型提示：外观图、使用场景图、细节图、问题图。</p>
+          <p><strong>影响指标：</strong>2 图达成率、优质率。</p>
+        </div>
+        <div class="priority-card">
+          <span class="tag yellow">P1</span>
+          <h3>成功页奖励反馈弱</h3>
+          <p><strong>根因：</strong>用户提交后不确定是否优质、京豆是否到账。</p>
+          <p><strong>建议：</strong>成功页展示“已达优质/预计到账/还可继续评价”。</p>
+          <p><strong>影响指标：</strong>奖励信任、连续参评率。</p>
+        </div>
+        <div class="priority-card">
+          <span class="tag">P2</span>
+          <h3>缺少长期贡献感</h3>
+          <p><strong>根因：</strong>用户不知道评价对他人和自己有什么长期价值。</p>
+          <p><strong>建议：</strong>增加“你的评价帮助了 X 人”“连续优质评价”等反馈。</p>
+          <p><strong>影响指标：</strong>复访评价率、内容贡献率。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">6. 指标拆解与验证计划 <span>围绕参评率和优质率做实验</span></h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>指标</th>
+              <th>定义</th>
+              <th>关键影响路径</th>
+              <th>建议实验</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>参评率</td>
+              <td>评价成功 / 评价中心待评价卡片曝光</td>
+              <td>卡片曝光 → 点击进入发布页 → 完成评价 → 成功提交</td>
+              <td>待评价卡片 A/B：普通卡片 vs 奖励 + 耗时 + 时效提示卡片。</td>
+            </tr>
+            <tr>
+              <td>发布页进入率</td>
+              <td>发布页进入 / 待评价卡片曝光</td>
+              <td>卡片价值表达、商品记忆、京豆预期</td>
+              <td>卡片上前置“优质可得京豆”和商品使用提示。</td>
+            </tr>
+            <tr>
+              <td>优质率</td>
+              <td>60 字 + 2 图达成 / 评价成功</td>
+              <td>字数达成、图片达成、发布页实时提示</td>
+              <td>无进度提示 vs 实时优质进度条 + AI 补写建议。</td>
+            </tr>
+            <tr>
+              <td>2 图达成率</td>
+              <td>上传 2 图评价 / 评价成功</td>
+              <td>相册选择效率、图片类型提示、补拍引导</td>
+              <td>普通上传入口 vs 图片类型提示 + 最近订单图片推荐。</td>
+            </tr>
+            <tr>
+              <td>连续参评率</td>
+              <td>成功页继续评价 / 当前评价成功</td>
+              <td>成功反馈、京豆到账感知、下一单入口</td>
+              <td>普通成功页 vs 奖励到账 + 继续评价任务卡。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">7. 证据、置信度与风险 <span>区分用户提供、模型推演和待验证假设</span></h2>
+      <div class="grid grid-3">
+        <div class="evidence">
+          <span class="tag green">用户提供</span>
+          <p>用户明确给出了发评价链路：评价中心页 → 发布页 → 评价成功页；核心指标为参评率和优质率，优质标准为 60 字 + 2 图，达成后给京豆。</p>
+        </div>
+        <div class="evidence">
+          <span class="tag">模型推演</span>
+          <p>用户分层、路径、痛点和机会点基于评价供给链路、内容贡献动机、激励设计和发布页编辑成本推演。</p>
+        </div>
+        <div class="evidence">
+          <span class="tag yellow">待验证</span>
+          <p>京豆提示强度、优质进度条、AI 提纲、图片类型提示对参评率和优质率的实际提升，需要线上实验和小样本访谈确认。</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">本 HTML 为单文件可发送版本，关键图片区用可编辑 HTML/CSS/SVG 实现：用户洞察、典型路径、想法汇总和发评价用户地图。</p>
+  </main>
+</body>
+</html>
